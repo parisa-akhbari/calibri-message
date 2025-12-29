@@ -1,0 +1,60 @@
+<div class="card contr{{pageId}}" id="app{{pageId}}">
+    <div class="card-header">
+        <a href="javascript:;"><i class="icofont icofont-maximize full-card" onclick="maxTab(this)"></i></a>
+        <a href="javascript:;"><i class="icofont icofont-refresh" onclick="reload_current_tab(this)"></i></a>
+        <h5>{{pageTitle}}</h5>
+        <hr class="colorgraph">
+    </div>
+
+    <div class="card-block" >
+        <form>
+            <div class="form-group row mb-0" >
+                <label class="form-label col-form-label col-12 col-sm-4 col-md-2 col-xl-1">نام :</label>
+                <div class="form-controls col-8 col-sm-8 col-md-4 col-xl-4">
+                    <input type="text" class="form-control form-control-sm ml-1" v-model="phone_book.first_name">
+                </div>
+            </div>
+
+            <div class="form-group row mb-0" >
+                <label class="form-label col-form-label col-12 col-sm-4 col-md-2 col-xl-1">نام خانوادگی :</label>
+                <div class="form-controls col-8 col-sm-8 col-md-4 col-xl-4">
+                    <input type="text" class="form-control form-control-sm ml-1" v-model="phone_book.last_name">
+                </div>
+            </div>
+
+            <div class="form-group row mb-0" >
+                <label class="form-label col-form-label col-12 col-sm-4 col-md-2 col-xl-1">شماره موبایل :</label>
+                <div class="form-controls col-8 col-sm-8 col-md-4 col-xl-4">
+                    <input type="text" class="form-control form-control-sm ml-1" v-model="phone_book.mobile">
+                </div>
+            </div>
+
+            <div class="form-group row mb-0">
+                <label class="form-label col-form-label col-12 col-sm-4 col-md-2 col-xl-1">
+                    عمومی :
+                </label>
+                <div class="form-controls col-8 col-sm-8 col-md-4 col-xl-4">
+                    <div class="form-check mt-1">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="is_public{{pageId}}"
+                            v-model="phone_book.is_public"
+                            :true-value="1"
+                            :false-value="0"
+                        >
+                        <label class="form-check-label" for="is_public{{pageId}}">
+                            نمایش برای سایر کاربران
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="form-group" style="text-align: left;">
+                <button type="button" class="btn btn-sm btn-primary ml-1" @click="save()">ذخیره</button>
+                <button type="button" class="btn btn-sm btn-light" onclick="closeTab(this)">بازگشت</button>
+            </div>
+        </form>
+    </div>
+</div>

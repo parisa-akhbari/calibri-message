@@ -1,0 +1,151 @@
+<div class="card contr{{ pageId }}" id="app{{ pageId }}">
+    <div class="card-header">
+        <a href="javascript:;"><i class="icofont icofont-maximize full-card" onclick="maxTab(this)"></i></a>
+        <a href="javascript:;"><i class="icofont icofont-refresh" onclick="reload_current_tab(this)"></i></a>
+        <h5>اعلانات</h5>
+        <hr class="colorgraph">
+    </div>
+
+    <div class="card-block">
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control form-control-sm" placeholder="جستجو در عنوان..." v-model="searchTitle" @keyup.enter="fetchData(0)">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-sm btn-primary w-100" @click="fetchData(0)">جستجو</button>
+            </div>
+    </div>
+
+    <div class="accordion" id="announcementsAccordion">
+        <div v-for="(item, index) in items" :key="item.id" class="card mb-2">
+
+            <!-- HEADER -->
+            <div class="card-header p-2" :id="'heading' + item.id">
+                <button
+                    class="btn btn-link btn-block text-right collapsed d-flex align-items-center"
+                    type="button"
+                    data-toggle="collapse"
+                    :data-target="'#collapse' + item.id"
+                    aria-expanded="false"
+                    :aria-controls="'collapse' + item.id">
+
+                    <!-- محتوا (راست) -->
+                    <div class="d-flex align-items-center flex-grow-1 text-truncate gap-3">
+
+                        <!-- عنوان -->
+                        <span class="font-weight-bold text-truncate" v-html="item.title"></span>
+
+                        <!-- نام فرستنده -->
+                        <span class="text-muted small text-truncate" v-html="item.sender_name"></span>
+
+                        <!-- تاریخ -->
+                        <span class="text-muted small" v-html="item.date"></span>
+                    </div>
+
+                    <!-- آیکن (چپ) -->
+                    <i class="icofont icofont-simple-down ml-2"></i>
+                </button>
+            </div>
+
+            <!-- BODY -->
+            <div :id="'collapse' + item.id" class="collapse" :aria-labelledby="'heading' + item.id" data-parent="#announcementsAccordion">
+
+                <div class="card-body">
+                    <div class="card-body" style="display: flex; align-items: center;">
+                        <span>عنوان : </span>
+                        <h5 v-html="item.title" class="mr-2"></h5>
+                    </div>                
+                    <div v-html="item.body" class="mr-4"></div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="row mt-5" v-if="totalPages > 1">
+    <div class="col-12">
+        <nav aria-label="صفحه‌بندی اعلانات">
+            <ul class="pagination justify-content-center flex-wrap">
+
+                <!-- قبلی -->
+                <li class="page-item" :class="{ disabled: pageIndex === 0 }">
+                    <a class="page-link" href="javascript:;" @click="pageIndex > 0 && fetchData(pageIndex - 1)">قبلی</a>
+                </li>
+
+                <!-- شماره صفحات -->
+                <li v-for="n in visiblePages"
+                    :key="'page-' + n"
+                    class="page-item"
+                    :class="{ active: pageIndex + 1 === n, disabled: n === '...' }">
+
+                    <span v-if="n === '...'" class="page-link">…</span>
+
+                    <a v-else class="page-link" href="javascript:;" @click="fetchData(n - 1)">[[ n ]]</a>
+                </li>
+
+                <!-- بعدی -->
+                <li class="page-item" :class="{ disabled: pageIndex >= totalPages - 1 }">
+                    <a class="page-link" href="javascript:;" @click="pageIndex < totalPages - 1 && fetchData(pageIndex + 1)">بعدی</a>
+                </li>
+
+            </ul>
+
+            <div class="text-center text-muted small mt-3">
+                صفحه [[ pageIndex + 1 ]] از [[ totalPages ]] (کل: [[ totalRows ]] اعلان)
+            </div>
+        </nav>
+    </div>
+</div>
+
+    <!-- پیام خالی بودن -->
+    <div v-if="items.length === 0 && !loading" class="text-center py-5">
+        <i class="icofont icofont-ui-messaging display-4 text-muted d-block mb-3"></i>
+        <p class="text-muted">هیچ اعلانی یافت نشد.</p>
+    </div>
+
+    </div>
+</div>
+<style>
+.card-header button {
+    text-decoration: none;
+}
+.card-header button i {
+    transition: transform 0.3s ease;
+}
+
+.card-header button:not(.collapsed) i {
+    transform: rotate(180deg);
+}
+.text-truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gap-3 > * {
+    margin-left: 1rem;
+}
+
+
+
+/* ریسپانسیو کردن متن‌ها در هدر */
+@media (max-width: 576px) {
+   
+    .pagination .page-link {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.9rem;
+    }
+}
+
+
+/* صفحه‌بندی فعال */
+.pagination .page-item.active .page-link {
+    background-color: #007bff;
+    border-color: #007bff;
+    color: white;
+}
+
+
+</style>

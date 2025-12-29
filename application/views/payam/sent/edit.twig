@@ -1,0 +1,71 @@
+<div class="card contr{{ pageId }}" id="app{{ pageId }}">
+    <div class="card-header">
+        <a href="javascript:;"><i class="icofont icofont-maximize full-card" onclick="maxTab(this)"></i></a>
+        <a href="javascript:;"><i class="icofont icofont-refresh" onclick="reload_current_tab(this)"></i></a>
+        <h5>ارسال پیام جدید</h5>
+        <hr class="colorgraph">
+    </div>
+
+    <div class="card-block">
+        <form>
+            <!-- عنوان پیام -->
+            <div class="form-group row">
+                <label class="form-label col-form-label col-12 col-sm-4 col-md-2 col-xl-1">عنوان پیام :</label>
+                <div class="form-controls col-8 col-sm-8 col-md-4 col-xl-4">
+                    <input type="text" class="form-control form-control-sm" v-model="payam.title" placeholder="عنوان پیام را وارد کنید">
+                </div>
+            </div>
+
+            <!-- متن پیام -->
+            <div class="form-group row">
+                <label class="form-label col-form-label col-12 col-sm-4 col-md-2 col-xl-1">متن پیام :</label>
+                <div class="form-controls col-8 col-sm-8 col-md-4 col-xl-4">
+                    <textarea class="form-control form-control-sm" v-model="payam.body" rows="6" placeholder="متن پیام را وارد کنید"></textarea>
+                </div>
+            </div>
+
+            <!-- نوع پیام (عمومی/خصوصی) -->
+           <div class="form-group row">
+                <label class="form-label col-form-label col-12 col-sm-4 col-md-2 col-xl-1">نوع پیام :</label>
+                <div class="form-controls col-8 col-sm-8 col-md-4 col-xl-4">
+                        <select class="form-control" v-model="isPublic">
+                        <option :value="1">عمومی</option>
+                        <option :value="0">خصوصی</option>
+                        </select>
+                </div>
+          </div>
+
+            <!-- انتخاب گیرنده و ارسال ناشناس فقط وقتی خصوصی است -->
+            <div class="form-group">
+                <label>گیرنده</label>
+                    <select class="form-control" v-model="receiverId" v-if="!isPublic">
+                            <option value="">— یک کاربر انتخاب کنید —</option>
+                            <option v-for="user in users" :key="user.id" :value="user.id">
+                            <span v-html="user.name"></span>{{ user.name }}
+                            </option>
+                    </select>
+
+                <div class="form-group mt-2" v-if="!isPublic">
+                    <label class="form-check">
+                    <input type="checkbox" class="form-check-input" v-model="isAnonymous" :true-value="1" :false-value="0">
+                    ارسال به صورت ناشناس
+                    </label>
+                </div>
+
+                <small class="form-text text-muted" v-if="isPublic">
+                    پیام عمومی است و نیازی به انتخاب گیرنده نیست.
+                </small>
+
+                <small class="form-text text-muted text-warning" v-if="!isPublic && users.length === 0">
+                    در حال بارگذاری لیست کاربران...
+                </small>
+            </div>
+
+            <!-- دکمه‌ها -->
+            <div class="form-group" style="text-align: left;">
+                <button type="button" class="btn btn-sm btn-primary ml-1" @click="save()">ذخیره</button>
+                <button type="button" class="btn btn-sm btn-light" onclick="closeTab(this)">بازگشت</button>
+            </div>
+        </form>
+    </div>
+</div>

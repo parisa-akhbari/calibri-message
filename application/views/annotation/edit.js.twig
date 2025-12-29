@@ -1,0 +1,52 @@
+<script>
+const app{{ pageId }} = Vue.createApp({
+    data() {
+        return {
+            annotation: {{ note | json_encode() | raw }}
+        }
+    },
+
+    methods: {
+        async save() {
+            // نمایش لودینگ
+            Simnad.addLoadingOverlay(document.querySelector("#app{{ pageId }}"));
+
+            try {
+                const response = await fetch("{{ saveUrl }}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ annotation: this.annotation })
+                });
+
+                const data = await response.json();
+
+                // حذف لودینگ
+                Simnad.removeLoadingOverlay(document.querySelector("#app{{ pageId }}"));
+
+                if (data.code < 1) {
+                    Simnad.notify(data.message, "warning");
+                } else {
+                    // بروزرسانی داده‌ها
+                    this.annotation = data.annotation;
+                    Simnad.notify(data.message);
+
+                    // اجرای callback اگر وجود داشت
+                    /*if (window["{{ callback }}"]) {
+                        window["{{ callback }}"]();
+                    }*/
+
+                    {% if callback %}
+                    {{ callback }}();
+                    {% endif %}
+                }
+            } catch (error) {
+                Simnad.removeLoadingOverlay(document.querySelector("#app{{ pageId }}"));
+                Simnad.notify("", "danger");
+                console.error(error);
+            }
+        }
+    }
+}).mount("#app{{ pageId }}");
+</script>

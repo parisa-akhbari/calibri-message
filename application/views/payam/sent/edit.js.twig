@@ -1,0 +1,60 @@
+<script>
+const app{{ pageId }} = Vue.createApp({
+    data() {
+        return {
+            payam: {{ payam | json_encode() | raw }},
+            users: [] , // لیست کاربران فقط برای پیام خصوصی
+            isPublic: 1,
+            receiverId: '',
+            isAnonymous: 0, 
+        }
+    },
+    
+    mounted() {
+        
+        this.fetchUsers();
+    },
+    methods: {
+         async fetchUsers() {
+            const res = await fetch("{{ fetchusersUrl }}");
+            const json = await res.json();
+            if (json.code === 1) {
+                this.users = json.users;
+            }
+        },
+        async save() {
+            
+            Simnad.addLoadingOverlay(document.querySelector("#app{{ pageId }}"));
+
+            try {
+                const response = await fetch("{{ saveUrl }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        payam: {
+                            ...this.payam,
+                             is_public: this.isPublic,
+                             is_anonymous: this.isAnonymous,
+                            receiver_id: parseInt(this.payam.is_public) === 0 ? this.receiverId : null
+                        }
+                    })
+                });
+
+                const data = await response.json();
+                Simnad.removeLoadingOverlay(document.querySelector("#app{{ pageId }}"));
+
+                if (data.code < 1) {
+                    Simnad.notify(data.message, "warning");
+                } else {
+                    this.payam = data.payam;
+                    Simnad.notify(data.message);
+                }
+            } catch (error) {
+                Simnad.removeLoadingOverlay(document.querySelector("#app{{ pageId }}"));
+                Simnad.notify("خطا در ارسال پیام", "danger");
+                console.error(error);
+            }
+        }
+    }
+}).mount("#app{{ pageId }}");
+</script>

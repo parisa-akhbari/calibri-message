@@ -1,0 +1,152 @@
+<script>
+const Index{{pageId}} = {
+    edit: function(ID) {
+        if (typeof ID === 'undefined' || ID === null ) {
+            ID = -1;
+        }
+
+        let newTabTitle = "";
+        if (ID < 1) {
+            newTabTitle = "جدید";
+        } else {
+            newTabTitle = "ویرایش";
+        }
+        let href = "{{ 'annotation/edit/' | site_url | raw }}" + ID + "/capitanTable{{pageId}}.refresh";
+        add_tab(newTabTitle, href);
+    },
+    delete: function (ID) {
+        $.ajax({
+            url: "{{ 'annotation/delete' | site_url | raw }}",
+            data: {
+                id: ID
+            },
+                dataType: "json",
+                type: "post"
+            }).fail(function() {
+                Simnad.removeLoadingOverlay($("#app{{ pageId }}"));
+                Simnad.notify("", "danger");
+            }).done((response) => {
+                Simnad.removeLoadingOverlay($("#app{{ pageId }}"));
+                if (response.code < 1) {
+                Simnad.notify(response.message, "warning");
+            } else {
+                Simnad.notify(response.message);
+                capitanTable{{pageId}}.refresh()
+            }
+        });
+    },
+}
+
+let capitanTable{{pageId}} = undefined;
+
+$(function() {
+    capitanTable{{pageId}} = CapitanTable.create({
+        el: "#capitan-table-{{pageId}}",
+        url: "{{ 'annotation/search' | site_url | raw }}",
+        pageSize: 20,
+        filters: [],
+        order: [],
+        keyField: "id",
+        orderByField: "id",
+        orderType: "DESC",
+        columns: [
+            new CapitanTableColumn({
+                text: "ردیف",
+                dataField: "radif",
+                dataType: "int",
+                style: "text-align: center",
+                headStyle: "text-align: center;",
+            }),
+
+            new CapitanTableColumn({
+                text: "عنوان",
+                dataField: "title",
+                dataType: "string",
+                style: "text-align: center",
+                headStyle: "text-align: center;",
+                sortable: true
+            }),
+
+            new CapitanTableColumn({
+                text: "متن",
+                dataField: "note",
+                dataType: "string",
+                style: "text-align: right",
+                headStyle: "text-align: right;",
+            }),
+
+            new CapitanTableColumn({
+                text: "تاریخ",
+                dataField: "date",
+                dataType: "string",
+                style: "text-align: right",
+                headStyle: "text-align: right;",
+            }),
+        ],
+        dblClickAction: function(key) {
+            Index{{pageId}}.edit(key);
+        },
+    });
+
+capitanTable{{pageId}}.toolbar = [
+    new CapitanTableToolbarItem({
+        title: "تازه سازی لیست",
+        action: capitanTable{{pageId}}.refresh,
+        display: "ALWAYS",
+        icon: '<i class="fa fa-refresh fa-lg" aria-hidden="true"></i>',
+    }),
+
+    new CapitanTableToolbarItem({
+        title: "جستجوی پیشرفته",
+        action: capitanTable{{ pageId }}.toggleSearchSideBar,
+        display: "ALWAYS",
+        icon: '<i class="fa fa-search fa-lg" aria-hidden="true"></i>',
+    }),
+
+    new CapitanTableToolbarItem({
+        title: "جدید",
+        action: function() {
+            Index{{pageId}}.edit(-1);
+        },
+        display: "ALWAYS",
+        icon: '<i class="fa fa-plus fa-lg" aria-hidden="true"></i>',
+    }),
+
+    new CapitanTableToolbarItem({
+        title: "ویرایش",
+        action: function(keys) {
+            for (var i = 0; i < keys.length; i++) {
+                Index{{pageId}}.edit(keys[i]);
+            }
+            capitanTable{{pageId}}.clearSelected();
+        },
+        display: "ONE_OR_MORE_ROWS",
+        icon: '<i class="fa fa-edit fa-lg" aria-hidden="true"></i>',
+    }),
+    new CapitanTableToolbarItem({
+        title: "حذف",
+        action: function(keys) {
+            for (var i = 0; i < keys.length; i++) {
+                Index{{pageId}}.delete(keys[i]);
+            }
+            capitanTable{{pageId}}.clearSelected();
+        },
+        display: "ONE_OR_MORE_ROWS",
+        icon: '<i class="fa fa-trash fa-lg" aria-hidden="true"></i>',
+    }),
+
+];
+
+    capitanTable{{ pageId }}.searchFields = [
+        new CapitanTableSearchField({
+            id: "title{{ pageId }}",
+            title: "عنوان",
+            dataType: "text",
+            dataField: "title",
+            isActive: true,
+        }),
+    ];
+
+});
+</script>
+

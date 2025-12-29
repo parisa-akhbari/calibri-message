@@ -1,0 +1,154 @@
+<script>
+const app{{ pageId }} = Vue.createApp({
+    delimiters: ['[[', ']]'],  
+    data() {
+        return {
+            items: [],
+            pageIndex: 0,
+            pageSize: 10,
+            totalRows: 0,
+            searchTitle: '',
+            loading: false,
+            
+            replyModalVisible: false,
+            replyMessage: '',
+            replyToItem: null
+
+        }
+    },
+
+    computed: {
+    totalPages() {
+        return Math.ceil(this.totalRows / this.pageSize);
+    },
+    
+    //
+    visiblePages() {
+        const total = this.totalPages;
+        const current = this.pageIndex + 1;
+        const delta = 2;
+        const range = [];
+        
+        for (let i = Math.max(2, current - delta); i <= Math.min(total - 1, current + delta); i++) {
+            range.push(i);
+        }
+        
+        if (current - delta > 2) range.unshift('...');
+        if (current + delta < total - 1) range.push('...');
+        
+        range.unshift(1);
+        if (total > 1) range.push(total);
+        
+        return range.filter((v, i, a) => a.indexOf(v) === i);
+    }
+},
+
+
+    mounted() {
+        this.fetchData(0);
+    },
+
+    methods: {
+
+        async fetchData(pageIndex = 0) {
+            this.loading = true;
+            this.pageIndex = pageIndex;
+
+            let searchFields = {};
+            if (this.searchTitle.trim() !== '') {
+                searchFields.title = this.searchTitle.trim();
+            }
+
+            try {
+                const res = await fetch("{{ fetchUrl }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        pageIndex: this.pageIndex,
+                        pageSize: this.pageSize,
+                        orderByField: "datetime",
+                        orderType: "desc",
+                        searchFields
+                    })
+                });
+
+                const result = await res.json();
+
+                this.items = (result.data || []).map(i => ({
+                    ...i,
+                    isOpen: false
+                }));
+
+                this.totalRows = result.numRows || 0;
+
+            } catch (e) {
+                Simnad.notify("خطا در دریافت اطلاعات", "danger");
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        toggleMessage(item) {
+        // باز/بسته کردن پیام
+        item.isOpen = !item.isOpen;
+
+        // اگر پیام تازه است و باز شد
+        if (item.isOpen && item.is_new) {
+            item.is_new = false;
+
+            fetch("{{ markReadUrl }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: "receiver_row_id=" + item.receiver_row_id
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.code !== 1) console.warn("خطا در ثبت خوانده شدن پیام");
+            })
+            .catch(console.error);
+        }
+    },
+
+        async sendReply() {
+            if (!this.replyMessage.trim()) {
+                Simnad.notify("لطفاً متن پاسخ را وارد کنید", "warning");
+                return;
+            }
+
+            try {
+                const res = await fetch("{{ sendReplyUrl }}", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        payam_id: this.replyToItem.payam_id,
+                        title: this.replyToItem.title,
+                        body: this.replyMessage
+                    })
+                });
+
+                const result = await res.json();
+
+                if (result.code === 1) {
+                    Simnad.notify("پیام با موفقیت ارسال شد", "success");
+                    this.replyModalVisible = false;
+                    this.fetchData(this.pageIndex); // رفرش لیست پیام‌ها
+                } else {
+                    Simnad.notify(result.message || "خطا در ارسال پیام", "danger");
+                }
+            } catch (e) {
+                console.error(e);
+                Simnad.notify("خطا در ارسال پیام", "danger");
+            }
+},
+
+
+
+        openReplyModal(item) {
+            this.replyToItem = item;
+            this.replyMessage = '';
+            this.replyModalVisible = true;
+}
+
+    }
+}).mount("#app{{ pageId }}");
+</script>

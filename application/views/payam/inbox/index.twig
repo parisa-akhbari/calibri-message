@@ -1,0 +1,96 @@
+<div class="card contr{{ pageId }}" id="app{{ pageId }}">
+    <div class="card-header">
+        <a href="javascript:;"><i class="icofont icofont-maximize full-card" onclick="maxTab(this)"></i></a>
+        <a href="javascript:;"><i class="icofont icofont-refresh" onclick="reload_current_tab(this)"></i></a>
+        <h5>پیام‌های دریافتی</h5>
+        <hr class="colorgraph">
+    </div>
+    <div class="card-block">
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control form-control-sm" placeholder="جستجو در عنوان..." v-model="searchTitle" @keyup.enter="fetchData(0)">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-sm btn-primary w-100" @click="fetchData(0)">جستجو</button>
+            </div>
+        </div>
+
+        <div class="accordion" id="inboxAccordion">
+            <div v-for="(item, index) in items" :key="item.id" class="card mb-2" :class="{ 'border-primary': item.is_new }">
+                <!-- HEADER -->
+                <div class="card-header p-2" :id="'heading' + item.id">
+                    <button
+                        class="btn btn-link btn-block text-right d-flex align-items-center justify-content-between"
+                        type="button"
+                        @click="toggleMessage(item)">
+                        <div class="d-flex align-items-center flex-grow-1 text-truncate gap-3">
+                            <span class="font-weight-bold text-truncate ml-2" v-html="item.title"></span>
+                            <span>فرستنده :</span>
+                            <span class="text-muted small text-truncate ml-2" v-html="item.sender_name"></span>
+                            <span class="text-muted small" v-html="item.date"></span>
+                            <span v-if="item.is_new" class="badge badge-danger">جدید</span>
+                        </div>
+                        <!-- چرخش آیکون بر اساس isOpen -->
+                        <i class="icofont icofont-simple-down ml-2" :class="{ 'rotate-180': item.isOpen }"></i>
+                    </button>
+                </div>
+
+                <!-- BODY -->
+                <div v-show="item.isOpen" class="card-body">
+                    <div v-html="item.body"></div>
+                    <hr>
+                    <button class="btn btn-sm btn-info" @click="openReplyModal(item)">پاسخ دادن</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3" v-if="totalPages > 1">
+          <div class="col-12">
+            <nav aria-label="صفحه‌بندی اعلانات">
+              <ul class="pagination justify-content-center flex-wrap">
+
+                <li class="page-item" :class="{ disabled: pageIndex === 0 }">
+                  <button class="page-link" @click.prevent="pageIndex > 0 && fetchData(pageIndex - 1)">قبلی</button>
+                </li>
+
+                <li v-for="n in visiblePages" :key="'page-' + n" class="page-item" :class="{ active: pageIndex + 1 === n, disabled: n === '...' }">
+                  <span v-if="n === '...'" class="page-link">…</span>
+                  <button v-else class="page-link" @click.prevent="fetchData(n - 1)">[[ n ]]</button>
+                </li>
+
+                <li class="page-item" :class="{ disabled: pageIndex >= totalPages - 1 }">
+                  <button class="page-link" @click.prevent="pageIndex < totalPages - 1 && fetchData(pageIndex + 1)">بعدی</button>
+                </li>
+
+              </ul>
+              <div class="text-center text-muted small mt-3">
+                صفحه [[ pageIndex + 1 ]] از [[ totalPages ]] (کل: [[ totalRows ]] اعلان)
+              </div>
+            </nav>
+          </div>
+        </div>
+
+        <div v-if="items.length === 0 && !loading" class="text-center py-5">
+            <i class="icofont icofont-ui-messaging display-4 text-muted d-block mb-3"></i>
+            <p class="text-muted">هیچ اعلانی یافت نشد.</p>
+        </div>
+
+        
+    </div>
+    <div v-if="replyModalVisible" class="modal-backdrop">
+    <div class="modal-dialog">
+        <div class="modal-content p-3">
+            <h5 v-html="replyToItem.title">پاسخ دادن به: </h5>
+            <textarea class="form-control mb-2" v-model="replyMessage" rows="4" placeholder="متن پاسخ..."></textarea>
+            <div class="d-flex justify-content-end gap-2">
+                <button class="btn btn-secondary btn-sm" @click="replyModalVisible = false">انصراف</button>
+                <button class="btn btn-primary btn-sm" @click="sendReply">ارسال</button>
+            </div>
+        </div>
+    </div>
+
+    
+</div>
+</div>
+
+
